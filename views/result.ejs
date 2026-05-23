@@ -1,0 +1,81 @@
+<%- include('partials/header') %>
+<div id="result-page">
+  <% if (typeof resultCharacter !== 'undefined' && resultCharacter) { %>
+    <div class="result-hero">
+      <div class="result-avatar">
+        <% if (resultCharacter.actor_image_url) { %>
+          <img src="<%= resultCharacter.actor_image_url %>" alt="<%= resultCharacter.name %>">
+        <% } else { %>
+          <span class="result-avatar-letter"><%= resultCharacter.name.charAt(0) %></span>
+        <% } %>
+      </div>
+      <p class="result-label">你的本命角色是...</p>
+      <h1 class="result-name"><%= resultCharacter.name %></h1>
+      <% if (resultCharacter.type_title) { %>
+        <p class="result-title"><%= resultCharacter.type_title %></p>
+      <% } %>
+
+      <div id="match-percent" class="result-match">计算中...</div>
+    </div>
+
+    <% if (resultCharacter.bio) { %>
+      <div class="text-center mb-3">
+        <p style="max-width:500px;margin:0 auto;color:var(--color-text-muted);line-height:1.6;">
+          <%= resultCharacter.bio %>
+        </p>
+      </div>
+    <% } %>
+
+    <div class="score-section">
+      <h3>各角色匹配度</h3>
+      <div id="score-breakdown"></div>
+    </div>
+
+    <div class="result-actions">
+      <a href="/shows/<%= show.id %>/test" class="btn btn-primary btn-lg">再做一次</a>
+      <a href="/shows/<%= show.id %>" class="btn btn-secondary btn-lg">查看角色图谱</a>
+    </div>
+  <% } else { %>
+    <div class="text-center" style="padding:3rem;">
+      <p class="text-muted">测试结果未找到</p>
+      <a href="/shows/<%= show.id %>/test" class="btn btn-primary mt-2">重新测试</a>
+    </div>
+  <% } %>
+</div>
+
+<link rel="stylesheet" href="/css/test.css">
+<script>
+(function() {
+  const scores = <%- typeof scores !== 'undefined' ? scores : '[]' %>;
+  const showId = <%- show.id %>;
+
+  if (scores.length > 0) {
+    const topScore = scores[0].score;
+    const totalScore = scores.reduce((sum, s) => sum + s.score, 0);
+    const matchPercent = totalScore > 0 ? Math.round((topScore / totalScore) * 100) : 0;
+    document.getElementById('match-percent').textContent = matchPercent + '% 匹配度';
+
+    const beatHeight = 200 / Math.max(...scores.map(s => s.score), 1);
+    document.getElementById('score-breakdown').innerHTML = scores.map(s => {
+      const barWidth = (s.score / totalScore * 100) || 0;
+      const barColor = s.id === scores[0].id ? 'var(--color-primary)' : '#cbd5e1';
+      return `
+        <div class="score-item">
+          <span class="score-name">${escapeHtml(s.name)}</span>
+          <div class="score-bar-container">
+            <div class="score-bar-fill" style="width:${barWidth}%;background:${barColor};"></div>
+          </div>
+          <span class="score-percent">${barWidth}%</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+})();
+</script>
+<%- include('partials/footer') %>

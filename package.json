@@ -1,0 +1,22 @@
+{
+  "name": "char-relation-network",
+  "version": "1.0.0",
+  "description": "影视剧角色关系网络 Web 应用",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [],
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.98.0",
+    "better-sqlite3": "^12.10.0",
+    "dotenv": "^17.4.2",
+    "ejs": "^5.0.2",
+    "express": "^5.2.1",
+    "openai": "^6.39.0",
+    "uuid": "^14.0.0"
+  }
+}

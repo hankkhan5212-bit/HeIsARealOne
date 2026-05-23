@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' && title ? title + ' - ' : '' %>角色关系网</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <%- typeof extraHead !== 'undefined' ? extraHead : '' %>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="nav-logo">剧集角色关系网</a>
+      <div class="nav-links">
+        <a href="/">首页</a>
+        <a href="/admin">管理后台</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">

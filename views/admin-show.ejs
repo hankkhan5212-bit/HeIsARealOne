@@ -1,0 +1,345 @@
+<%- include('partials/header') %>
+<div class="page-header">
+  <h1>管理 - <%= show.title %></h1>
+  <a href="/shows/<%= show.id %>" class="btn btn-secondary btn-sm">查看图谱</a>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="tab-show">影视剧信息</button>
+  <button class="tab-btn" data-tab="tab-characters">角色管理</button>
+  <button class="tab-btn" data-tab="tab-relationships">关系管理</button>
+  <button class="tab-btn" data-tab="tab-test">性格测试</button>
+</div>
+
+<!-- Tab: Show Info -->
+<div class="tab-content active" id="tab-show">
+  <div class="card" style="padding: 1.5rem;">
+    <form id="update-show-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>名称</label>
+          <input type="text" name="title" value="<%= show.title %>" required>
+        </div>
+        <div class="form-group">
+          <label>类型</label>
+          <select name="type">
+            <option value="tv" <%= show.type === 'tv' ? 'selected' : '' %>>电视剧</option>
+            <option value="movie" <%= show.type === 'movie' ? 'selected' : '' %>>电影</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>简介</label>
+        <textarea name="description"><%= show.description %></textarea>
+      </div>
+      <div class="form-group">
+        <label>封面图片 URL</label>
+        <input type="url" name="image_url" value="<%= show.image_url %>">
+      </div>
+      <button type="submit" class="btn btn-primary">保存</button>
+    </form>
+  </div>
+</div>
+
+<!-- Tab: Characters -->
+<div class="tab-content" id="tab-characters">
+  <div class="mb-2" style="display:flex;gap:0.5rem;">
+    <button class="btn btn-primary" onclick="showCharForm()">添加角色</button>
+    <button class="btn btn-secondary" onclick="autoGenerate('characters')" id="btn-gen-chars">
+      <span class="spinner" style="display:none;width:16px;height:16px;border-width:2px;"></span>
+      AI 生成角色
+    </button>
+    <button class="btn btn-danger btn-sm" onclick="clearData('characters')">清空角色</button>
+  </div>
+  <div class="mb-2" style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+    <input type="text" id="baike-url" placeholder="百科星图URL (含lemmaId和nodeId)" style="flex:1;min-width:280px;font-size:0.85rem;">
+    <button class="btn btn-sm" style="background:#4e6ef2;color:#fff;" onclick="importFromBaike()" id="btn-import-baike">
+      从百度百科导入角色
+    </button>
+  </div>
+  <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+    <button class="btn-import-full" onclick="importFullFlow()" id="btn-import-full">
+      ⚡ 一键导入全部
+    </button>
+    <span class="text-muted" style="font-size:0.75rem;">导入角色 → AI润色 → 生成关系 → 生成测试题</span>
+  </div>
+  <div class="text-muted mb-2" style="font-size:0.75rem;">
+    在百度百科搜索影视剧 → 点击"星图" → 复制浏览器地址栏URL → 粘贴到上方输入框<br>
+    示例: https://baike.baidu.com/starmap/view?lemmaId=55468282&nodeId=ab7fe126055b28ec10029306
+  </div>
+
+  <div class="card mb-3" id="char-form-card" style="display:none;padding:1.5rem;">
+    <h3 id="char-form-title" style="margin-bottom:1rem;">添加角色</h3>
+    <form id="char-form">
+      <input type="hidden" name="char_id">
+      <div class="form-row">
+        <div class="form-group">
+          <label>角色名 *</label>
+          <input type="text" name="name" required>
+        </div>
+        <div class="form-group">
+          <label>演员名</label>
+          <input type="text" name="actor_name">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>演员图片 URL</label>
+          <input type="url" name="actor_image_url">
+        </div>
+        <div class="form-group">
+          <label>性格测试称号</label>
+          <input type="text" name="type_title" placeholder="如：端妃型 - 佛系养生达人">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>角色简介</label>
+        <textarea name="bio" rows="2"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>标签（逗号分隔）</label>
+          <input type="text" name="traits" placeholder="勇敢, 忠诚, 智慧">
+        </div>
+        <div class="form-group">
+          <label>重要程度 (1-5)</label>
+          <select name="importance">
+            <option value="1">1 - 次要</option>
+            <option value="2">2</option>
+            <option value="3" selected>3 - 普通</option>
+            <option value="4">4</option>
+            <option value="5">5 - 主角</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>节点颜色</label>
+        <input type="color" name="color" value="#6366f1" style="width:60px;height:36px;padding:2px;">
+      </div>
+      <div style="display:flex;gap:0.5rem;">
+        <button type="submit" class="btn btn-primary">保存</button>
+        <button type="button" class="btn btn-secondary" onclick="hideCharForm()">取消</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>角色名</th><th>演员</th><th>重要度</th><th>颜色</th><th>操作</th></tr>
+      </thead>
+      <tbody id="char-table-body">
+        <% characters.forEach(function(c) { %>
+          <tr data-char='<%- JSON.stringify(c) %>'>
+            <td><strong><%= c.name %></strong></td>
+            <td><%= c.actor_name %></td>
+            <td><%= c.importance %></td>
+            <td><span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:<%= c.color %>"></span></td>
+            <td>
+              <button class="btn btn-sm btn-secondary" onclick="editChar(<%- c.id %>)">编辑</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteChar(<%- c.id %>, '<%= c.name %>')">删除</button>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (characters.length === 0) { %>
+          <tr><td colspan="5" class="text-center text-muted">还没有角色，手动添加或用 AI 生成</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Tab: Relationships -->
+<div class="tab-content" id="tab-relationships">
+  <div class="mb-2" style="display:flex;gap:0.5rem;">
+    <button class="btn btn-primary" onclick="showRelForm()">添加关系</button>
+    <button class="btn btn-secondary" onclick="autoGenerate('relationships')" id="btn-gen-rels">
+      <span class="spinner" style="display:none;width:16px;height:16px;border-width:2px;"></span>
+      AI 生成关系
+    </button>
+    <button class="btn btn-danger btn-sm" onclick="clearData('relationships')">清空全部关系</button>
+  </div>
+
+  <div class="card mb-3" id="rel-form-card" style="display:none;padding:1.5rem;">
+    <h3 style="margin-bottom:1rem;">添加关系</h3>
+    <form id="rel-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>角色 A</label>
+          <select name="source_character_id" required>
+            <option value="">选择角色</option>
+            <% characters.forEach(function(c) { %>
+              <option value="<%= c.id %>"><%= c.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>角色 B</label>
+          <select name="target_character_id" required>
+            <option value="">选择角色</option>
+            <% characters.forEach(function(c) { %>
+              <option value="<%= c.id %>"><%= c.name %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>关系类型</label>
+          <select name="relationship_type">
+            <option value="friend">朋友</option>
+            <option value="enemy">敌人</option>
+            <option value="family">家人</option>
+            <option value="romantic">爱情</option>
+            <option value="rival">对手</option>
+            <option value="mentor">导师</option>
+            <option value="neutral">其他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>关系强度 (1-5)</label>
+          <select name="weight">
+            <option value="1">1</option><option value="2">2</option>
+            <option value="3" selected>3</option><option value="4">4</option><option value="5">5</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>关系标签（可选）</label>
+        <input type="text" name="label" placeholder="如：青梅竹马、宿敌...">
+      </div>
+      <div style="display:flex;gap:0.5rem;">
+        <button type="submit" class="btn btn-primary">保存</button>
+        <button type="button" class="btn btn-secondary" onclick="hideRelForm()">取消</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>角色 A</th><th>关系</th><th>角色 B</th><th>标签</th><th>强度</th><th>操作</th></tr>
+      </thead>
+      <tbody id="rel-table-body">
+        <script>
+        const relData = <%- relationships %>;
+        </script>
+        <% if (typeof relationships !== 'undefined') { %>
+          <!-- Rendered by JS -->
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Tab: Test -->
+<div class="tab-content" id="tab-test">
+  <div class="mb-2" style="display:flex;gap:0.5rem;">
+    <button class="btn btn-secondary" onclick="autoGenerate('test')" id="btn-gen-test">
+      <span class="spinner" style="display:none;width:16px;height:16px;border-width:2px;"></span>
+      AI 生成测试题
+    </button>
+    <button class="btn btn-danger btn-sm" onclick="clearData('test')">清空测试题</button>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>#</th><th>题目</th><th>选项数</th></tr>
+      </thead>
+      <tbody>
+        <% if (typeof questions !== 'undefined' && questions.length > 0) { %>
+          <% questions.forEach(function(q, i) { %>
+            <tr>
+              <td><%= i + 1 %></td>
+              <td><%= q.question_text %></td>
+              <td><%= q.options.length %></td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="3" class="text-center text-muted">还没有题目，使用 AI 生成或手动添加</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- AI Prompt Dialog -->
+<div class="modal-overlay" id="ai-prompt-overlay">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <h2 id="ai-prompt-title">AI 生成</h2>
+      <button class="modal-close" onclick="closeAiPrompt()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="text-muted mb-2" id="ai-prompt-desc"></p>
+      <div class="form-group">
+        <label>自定义提示词 <span class="text-muted">（可选，补充你的需求）</span></label>
+        <textarea id="ai-prompt-input" rows="4" placeholder="例如：请生成至少20个角色，包括所有主要家族成员、仆从和反派角色..."></textarea>
+      </div>
+      <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="closeAiPrompt()">取消</button>
+        <button class="btn btn-primary" id="ai-prompt-confirm">开始生成</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Import Full Progress Dialog -->
+<div class="modal-overlay" id="import-progress-overlay">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-header">
+      <h2>一键导入进度</h2>
+      <button class="modal-close" id="import-progress-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="import-steps">
+        <div class="import-step" id="step-import">
+          <div class="step-icon">1</div>
+          <div class="step-info">
+            <div class="step-title">从百度百科导入角色</div>
+            <div class="step-desc">获取星图角色数据</div>
+          </div>
+          <div class="step-spinner"></div>
+        </div>
+        <div class="import-step" id="step-polish">
+          <div class="step-icon">2</div>
+          <div class="step-info">
+            <div class="step-title">AI 润色角色信息</div>
+            <div class="step-desc">优化标签、称号、简介和配色</div>
+          </div>
+          <div class="step-spinner"></div>
+        </div>
+        <div class="import-step" id="step-relationships">
+          <div class="step-icon">3</div>
+          <div class="step-info">
+            <div class="step-title">AI 生成角色关系</div>
+            <div class="step-desc">构建完整的关系网络</div>
+          </div>
+          <div class="step-spinner"></div>
+        </div>
+        <div class="import-step" id="step-test">
+          <div class="step-icon">4</div>
+          <div class="step-info">
+            <div class="step-title">AI 生成性格测试题</div>
+            <div class="step-desc">设计趣味测试题</div>
+          </div>
+          <div class="step-spinner"></div>
+        </div>
+      </div>
+      <div class="import-errors" id="import-errors">
+        <h4>处理提示</h4>
+        <ul id="import-errors-list"></ul>
+      </div>
+      <div class="import-result" id="import-result">
+        <h4>导入完成</h4>
+        <div class="result-stats" id="import-result-stats"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<link rel="stylesheet" href="/css/admin.css">
+<script>window.SHOW_ID = <%- show.id %>;</script>
+<script src="/js/admin-show.js"></script>
+<%- include('partials/footer') %>

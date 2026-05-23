@@ -1,0 +1,253 @@
+.show-layout-3d {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 1.5rem;
+  min-height: 600px;
+}
+
+.graph-panel-3d {
+  background: radial-gradient(ellipse at center, #1a1a2e 0%, #0f0f23 100%);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  min-height: 600px;
+  position: relative;
+}
+
+/* Sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+
+.char-list {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  max-height: 400px;
+}
+
+.char-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  cursor: pointer;
+  border-bottom: 1px solid var(--color-border);
+  transition: background 0.15s;
+}
+
+.char-item:hover {
+  background: #f1f5f9;
+}
+
+.char-item.highlight {
+  background: #ede9fe;
+}
+
+.char-color-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.char-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid #e2e8f0;
+}
+
+.char-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.char-item-name {
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.char-item-actor {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Legend */
+.legend {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 0.75rem;
+}
+
+.legend h4 {
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.legend-items {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+}
+
+.legend-color {
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* 3D tooltip */
+.graph-tooltip {
+  display: none;
+  position: absolute;
+  background: rgba(0,0,0,0.85);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  pointer-events: none;
+  z-index: 10;
+  white-space: nowrap;
+}
+
+/* Modal */
+.modal-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.modal-left {
+  border-right: 1px solid var(--color-border);
+  padding-right: 1.5rem;
+}
+
+.char-avatar {
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.char-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.char-avatar .avatar-fallback {
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+/* Comments */
+.comments-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.comment-card {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+
+.comment-author {
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.comment-date {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.comment-rating {
+  color: #f59e0b;
+  font-size: 0.85rem;
+}
+
+.comment-content {
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.comment-empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--color-text-muted);
+}
+
+/* Connections */
+#modal-conn-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.conn-tag {
+  padding: 0.2rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  background: #f1f5f9;
+  color: var(--color-text);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .show-layout-3d {
+    grid-template-columns: 1fr;
+  }
+
+  .graph-panel-3d {
+    min-height: 400px;
+  }
+
+  .modal-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-left {
+    border-right: none;
+    padding-right: 0;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 1rem;
+  }
+}

@@ -1,0 +1,88 @@
+<%- include('partials/header') %>
+<div class="page-header">
+  <h1>热播影视剧</h1>
+  <p>探索角色关系网，发现你的本命角色</p>
+</div>
+
+<% if (typeof shows !== 'undefined' && shows.length === 0) { %>
+  <div class="empty-state">
+    <p>还没有添加任何影视剧</p>
+    <a href="/admin" class="btn btn-primary">去添加</a>
+  </div>
+<% } else { %>
+  <div class="show-grid">
+    <% shows.forEach(function(show) { %>
+      <a href="/shows/<%= show.id %>" class="card show-card">
+        <div class="show-card-image" style="<%= show.image_url ? 'background-image:url(' + show.image_url + ')' : 'background: linear-gradient(135deg, #667eea 0%, #764ba2 100%)' %>">
+          <% if (!show.image_url) { %>
+            <span class="show-card-letter"><%= show.title.charAt(0) %></span>
+          <% } %>
+        </div>
+        <div class="show-card-body">
+          <h3 class="show-card-title"><%= show.title %></h3>
+          <div class="show-card-meta">
+            <span class="badge <%= show.type === 'movie' ? 'badge-movie' : 'badge-tv' %>"><%= show.type === 'movie' ? '电影' : '电视剧' %></span>
+            <span class="text-muted"><%= show.character_count %> 个角色</span>
+          </div>
+          <% if (show.description) { %>
+            <p class="show-card-desc"><%= show.description.substring(0, 80) %><%= show.description.length > 80 ? '...' : '' %></p>
+          <% } %>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+<% } %>
+
+<style>
+.show-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.show-card {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+}
+
+.show-card-image {
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-size: cover;
+  background-position: center;
+}
+
+.show-card-letter {
+  font-size: 3rem;
+  font-weight: 700;
+  color: white;
+  opacity: 0.8;
+}
+
+.show-card-body {
+  padding: 1rem;
+}
+
+.show-card-title {
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.show-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.show-card-desc {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-top: 0.5rem;
+}
+</style>
+<%- include('partials/footer') %>

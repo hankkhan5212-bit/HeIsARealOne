@@ -1,0 +1,112 @@
+<%- include('partials/header') %>
+<div class="page-header">
+  <h1>管理后台</h1>
+  <p>管理影视剧和角色数据</p>
+</div>
+
+<div class="card mb-3">
+  <div style="padding: 1.5rem;">
+    <h2 style="margin-bottom: 1rem; font-size: 1.25rem;">创建新影视剧</h2>
+    <form id="create-show-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>名称 *</label>
+          <input type="text" name="title" required placeholder="例如：甄嬛传">
+        </div>
+        <div class="form-group">
+          <label>类型</label>
+          <select name="type">
+            <option value="tv">电视剧</option>
+            <option value="movie">电影</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>简介</label>
+        <textarea name="description" placeholder="简要描述剧情..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>封面图片 URL</label>
+        <input type="url" name="image_url" placeholder="https://...">
+      </div>
+      <button type="submit" class="btn btn-primary">创建</button>
+    </form>
+  </div>
+</div>
+
+<% if (typeof shows !== 'undefined' && shows.length === 0) { %>
+  <div class="empty-state">
+    <p>还没有影视剧，用上面的表单创建一个吧</p>
+  </div>
+<% } else { %>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>名称</th>
+          <th>类型</th>
+          <th>角色数</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% shows.forEach(function(show) { %>
+          <tr>
+            <td><%= show.id %></td>
+            <td><strong><%= show.title %></strong></td>
+            <td><span class="badge <%= show.type === 'movie' ? 'badge-movie' : 'badge-tv' %>"><%= show.type === 'movie' ? '电影' : '电视剧' %></span></td>
+            <td><%= show.character_count %></td>
+            <td>
+              <a href="/admin/shows/<%= show.id %>" class="btn btn-sm btn-primary">编辑</a>
+              <button class="btn btn-sm btn-danger" onclick="deleteShow(<%= show.id %>, '<%= show.title %>')">删除</button>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<script>
+document.getElementById('create-show-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = {
+    title: form.title.value,
+    type: form.type.value,
+    description: form.description.value,
+    image_url: form.image_url.value
+  };
+  try {
+    const res = await fetch('/api/shows', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (res.ok) {
+      window.location.reload();
+    } else {
+      const err = await res.json();
+      alert('创建失败: ' + err.error);
+    }
+  } catch (err) {
+    alert('网络错误');
+  }
+});
+
+async function deleteShow(id, title) {
+  if (!confirm('确定要删除 "' + title + '" 吗？此操作不可恢复，所有角色和关系数据将被清除。')) return;
+  try {
+    const res = await fetch('/api/shows/' + id, { method: 'DELETE' });
+    if (res.ok) {
+      window.location.reload();
+    } else {
+      alert('删除失败');
+    }
+  } catch (err) {
+    alert('网络错误');
+  }
+}
+</script>
+<%- include('partials/footer') %>
